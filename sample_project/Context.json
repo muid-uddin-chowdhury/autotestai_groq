@@ -1,0 +1,139 @@
+{
+  "project_name": "MathUtils",
+  "description": "A Python utility library with numeric, string, and collection helpers.",
+  "functions": {
+    "add": {
+      "description": "Returns the sum of two numbers a and b.",
+      "inputs": [
+        {"name": "a", "type": "float", "description": "First operand"},
+        {"name": "b", "type": "float", "description": "Second operand"}
+      ],
+      "outputs": [{"type": "float", "description": "Sum of a and b"}],
+      "constraints": [],
+      "examples": [
+        {"input": {"a": 1, "b": 2}, "expected_output": 3},
+        {"input": {"a": -1, "b": 1}, "expected_output": 0}
+      ],
+      "raises": []
+    },
+    "subtract": {
+      "description": "Returns a minus b.",
+      "inputs": [
+        {"name": "a", "type": "float", "description": "Minuend"},
+        {"name": "b", "type": "float", "description": "Subtrahend"}
+      ],
+      "outputs": [{"type": "float", "description": "Difference"}],
+      "constraints": [],
+      "examples": [{"input": {"a": 5, "b": 3}, "expected_output": 2}],
+      "raises": []
+    },
+    "divide": {
+      "description": "Divides a by b. Raises ValueError if b is zero.",
+      "inputs": [
+        {"name": "a", "type": "float", "description": "Numerator"},
+        {"name": "b", "type": "float", "description": "Denominator, must not be zero"}
+      ],
+      "outputs": [{"type": "float", "description": "Quotient a/b"}],
+      "constraints": ["b must not be zero"],
+      "examples": [{"input": {"a": 10, "b": 2}, "expected_output": 5.0}],
+      "raises": ["ValueError"]
+    },
+    "factorial": {
+      "description": "Computes n factorial. n must be a non-negative integer.",
+      "inputs": [{"name": "n", "type": "int", "description": "Non-negative integer"}],
+      "outputs": [{"type": "int", "description": "n factorial"}],
+      "constraints": ["n must be >= 0", "n must be an integer"],
+      "examples": [
+        {"input": {"n": 0}, "expected_output": 1},
+        {"input": {"n": 5}, "expected_output": 120}
+      ],
+      "raises": ["ValueError", "TypeError"]
+    },
+    "is_prime": {
+      "description": "Returns True if n is a prime number. n must be >= 2.",
+      "inputs": [{"name": "n", "type": "int", "description": "Integer >= 2"}],
+      "outputs": [{"type": "bool", "description": "True if prime"}],
+      "constraints": ["n must be >= 2"],
+      "examples": [
+        {"input": {"n": 2}, "expected_output": true},
+        {"input": {"n": 4}, "expected_output": false}
+      ],
+      "raises": ["ValueError"]
+    },
+    "clamp": {
+      "description": "Clamps value to [min_val, max_val]. Raises ValueError if min_val > max_val.",
+      "inputs": [
+        {"name": "value", "type": "float", "description": "Value to clamp"},
+        {"name": "min_val", "type": "float", "description": "Lower bound (inclusive)"},
+        {"name": "max_val", "type": "float", "description": "Upper bound (inclusive)"}
+      ],
+      "outputs": [{"type": "float", "description": "Clamped value"}],
+      "constraints": ["min_val must be <= max_val"],
+      "examples": [
+        {"input": {"value": 5, "min_val": 0, "max_val": 10}, "expected_output": 5},
+        {"input": {"value": -5, "min_val": 0, "max_val": 10}, "expected_output": 0}
+      ],
+      "raises": ["ValueError"]
+    },
+    "reverse_string": {
+      "description": "Returns the reverse of the input string.",
+      "inputs": [{"name": "s", "type": "str", "description": "Input string"}],
+      "outputs": [{"type": "str", "description": "Reversed string"}],
+      "constraints": ["s must be a string"],
+      "examples": [{"input": {"s": "hello"}, "expected_output": "olleh"}],
+      "raises": ["TypeError"]
+    },
+    "count_vowels": {
+      "description": "Counts vowels (a,e,i,o,u) in string s, case-insensitive.",
+      "inputs": [{"name": "s", "type": "str", "description": "Input string"}],
+      "outputs": [{"type": "int", "description": "Number of vowels"}],
+      "constraints": [],
+      "examples": [
+        {"input": {"s": "hello"}, "expected_output": 2},
+        {"input": {"s": "xyz"}, "expected_output": 0}
+      ],
+      "raises": []
+    },
+    "is_palindrome": {
+      "description": "Returns True if s is a palindrome, ignoring case and non-alphanumeric characters.",
+      "inputs": [{"name": "s", "type": "str", "description": "Input string"}],
+      "outputs": [{"type": "bool", "description": "True if palindrome"}],
+      "constraints": [],
+      "examples": [
+        {"input": {"s": "racecar"}, "expected_output": true},
+        {"input": {"s": "hello"}, "expected_output": false}
+      ],
+      "raises": []
+    },
+    "truncate": {
+      "description": "Truncates string to max_length characters, appending suffix if truncated.",
+      "inputs": [
+        {"name": "s", "type": "str", "description": "Input string"},
+        {"name": "max_length", "type": "int", "description": "Max result length including suffix"},
+        {"name": "suffix", "type": "str", "description": "Appended on truncation, default '...'"}
+      ],
+      "outputs": [{"type": "str", "description": "Truncated or original string"}],
+      "constraints": ["max_length must be >= len(suffix)"],
+      "examples": [
+        {"input": {"s": "Hello, World!", "max_length": 8}, "expected_output": "Hello..."}
+      ],
+      "raises": ["ValueError"]
+    },
+    "average": {
+      "description": "Computes arithmetic mean. Raises ValueError if list is empty.",
+      "inputs": [{"name": "numbers", "type": "List[float]", "description": "Non-empty list of numbers"}],
+      "outputs": [{"type": "float", "description": "Arithmetic mean"}],
+      "constraints": ["numbers must not be empty"],
+      "examples": [{"input": {"numbers": [1, 2, 3]}, "expected_output": 2.0}],
+      "raises": ["ValueError"]
+    },
+    "flatten": {
+      "description": "Flattens a list of lists one level deep.",
+      "inputs": [{"name": "nested", "type": "list", "description": "List of lists or mixed items"}],
+      "outputs": [{"type": "list", "description": "Flattened list"}],
+      "constraints": [],
+      "examples": [{"input": {"nested": [[1,2],[3,4]]}, "expected_output": [1,2,3,4]}],
+      "raises": []
+    }
+  }
+}

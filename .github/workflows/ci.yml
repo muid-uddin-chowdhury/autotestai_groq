@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    name: Lint & Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8 pytest pytest-cov
+
+      # ── Lint ────────────────────────────────────────────────────────────────
+      - name: Lint with flake8 (errors only)
+        run: |
+          flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Lint with flake8 (style warnings)
+        run: |
+          flake8 src/ --count --exit-zero --max-line-length=127 --statistics
+
+      # ── Smoke-test the CLI (no Groq key needed) ──────────────────────────────
+      - name: Smoke test — CLI help
+        run: |
+          python src/main.py --help
+
+      - name: Smoke test — parser on sample project
+        run: |
+          python -c "
+          import sys; sys.path.insert(0, 'src')
+          import parser as p
+          fns = p.parse_project('sample_project')
+          assert len(fns) > 0, 'Parser found no functions'
+          print(f'Parser OK: found {len(fns)} function(s)')
+          "
+
+      # ── Full pipeline test (requires GROQ_API_KEY secret) ──────────────────
+      - name: Run full pipeline on sample project
+        if: ${{ env.GROQ_API_KEY != '' }}
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python src/main.py sample_project \
+            --spec sample_project/Context.json \
+            --out /tmp/autotestai_output \
+            --verbose
+
+      - name: Run generated tests
+        if: ${{ env.GROQ_API_KEY != '' }}
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          pytest /tmp/autotestai_output/tests/ \
+            --tb=short -v \
+            --cov=sample_project \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=70
+
+      - name: Upload coverage report
+        if: ${{ env.GROQ_API_KEY != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report-py${{ matrix.python-version }}
+          path: coverage.xml
+
+      - name: Upload generated tests
+        if: ${{ env.GROQ_API_KEY != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-tests-py${{ matrix.python-version }}
+          path: /tmp/autotestai_output/tests/
